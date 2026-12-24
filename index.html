@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>marwan and ta2to2a</title>
+  <meta name="theme-color" content="#0a0d1b" />
+
+  <style>
+    /* Base reset and typography (no external dependencies) */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #0b0c14;
+      color: #f3f4f6;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    /* Main Card Container */
+    .app-card {
+      width: 100%;
+      max-width: 1024px;
+      border-radius: 16px;
+      overflow: hidden;
+      background-color: #161824;
+      border: 1px solid rgba(192, 132, 252, 0.22);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 36px rgba(168, 85, 247, 0.08);
+    }
+
+    /* Interactive Night Park Canvas Scene */
+    .scene-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #11101d;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    @media (min-width: 640px) {
+      .scene-wrapper {
+        aspect-ratio: 16 / 8.2;
+      }
+    }
+
+    .scene-title {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      margin: 0;
+      padding: 6px 18px 8px;
+      display: inline-block;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-weight: 600;
+      font-style: normal;
+      letter-spacing: 0.08em;
+      font-size: 1.15rem;
+      line-height: 1.2;
+      white-space: nowrap;
+      pointer-events: none;
+      background: linear-gradient(135deg, #f3e8ff 0%, #c084fc 52%, #a855f7 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: #c084fc;
+      text-align: center;
+      filter: drop-shadow(0 2px 10px rgba(168, 85, 247, 0.28));
+    }
+
+    .scene-title::after {
+      content: "";
+      display: block;
+      width: 44px;
+      height: 2px;
+      margin: 6px auto 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(192, 132, 252, 0), rgba(192, 132, 252, 0.85), rgba(192, 132, 252, 0));
+    }
+
+    @media (min-width: 640px) {
+      .scene-title {
+        top: 22px;
+        font-size: 1.55rem;
+        letter-spacing: 0.09em;
+      }
+
+      .scene-title::after {
+        width: 56px;
+        margin-top: 8px;
+      }
+    }
+
+    /* Canvas responsive container */
+    #sceneCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Sleek Dark-Slate Control Panel Docked Below the Scene */
+    .controls-panel {
+      width: 100%;
+      background-color: #161824;
+      padding: 24px 20px 42px;
+      border-top: 1px solid rgba(192, 132, 252, 0.16);
+    }
+
+    @media (min-width: 640px) {
+      .controls-panel {
+        padding: 24px 32px 42px;
+      }
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+
+    @media (min-width: 768px) {
+      .controls-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 40px;
+      }
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .control-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .control-label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #f3f4f6;
+    }
+
+    @media (min-width: 640px) {
+      .control-label {
+        font-size: 1rem;
+      }
+    }
+
+    .control-range {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #9ca3af;
+    }
+
+    .slider-track-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 24px;
+    }
+
+    /* Custom Range Slider Styling */
+    .night-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #474d5d;
+      outline: none;
+      cursor: pointer;
+      position: relative;
+      z-index: 2;
+    }
+
+    .night-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f5923e;
+      cursor: grab;
+      box-shadow: 0 0 0 3px rgba(245, 146, 62, 0.25), 0 2px 6px rgba(0, 0, 0, 0.4);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .night-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 0 0 5px rgba(245, 146, 62, 0.32), 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .night-slider::-webkit-slider-thumb:active {
+      cursor: grabbing;
+      transform: scale(1.06);
+    }
+
+    .night-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border: none;
+      border-radius: 50%;
+      background: #f5923e;
+      cursor: grab;
+      box-shadow: 0 0 0 3px rgba(245, 146, 62, 0.25), 0 2px 6px rgba(0, 0, 0, 0.4);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .night-slider::-moz-range-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 0 0 5px rgba(245, 146, 62, 0.32), 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Live value badge directly beneath thumb */
+    .slider-badge {
+      position: absolute;
+      top: 24px;
+      transform: translateX(-50%);
+      background-color: #f5923e;
+      color: #161824;
+      font-weight: 700;
+      font-size: 11px;
+      line-height: 1;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(233, 213, 255, 0.38);
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), 0 0 10px rgba(192, 132, 252, 0.22);
+      transition: left 0.04s linear;
+    }
+
+    /* Refined midnight experience */
+    :root { color-scheme: dark; --violet:#c4a0ff; --gold:#f8c982; }
+    body { background: radial-gradient(ellipse at 50% -15%,#34224b 0%,#151327 34%,#080b16 75%); padding: clamp(12px,3vw,38px); }
+    .app-card { max-width: 1160px; border-radius: 26px; background: #101322; border:1px solid rgba(216,185,255,.24); box-shadow:0 30px 100px rgba(0,0,0,.6),0 0 80px rgba(130,72,199,.12); }
+    .intro { padding: 26px clamp(20px,4vw,44px) 22px; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; background:linear-gradient(115deg,rgba(70,44,99,.42),rgba(13,18,34,.9)); }
+    .eyebrow { margin:0 0 6px; color:#e7bbff; text-transform:uppercase; font-size:11px; font-weight:750; letter-spacing:.22em; }
+    .intro h2 { font-family:Georgia,serif; font-weight:500; font-size:clamp(25px,3.4vw,40px); line-height:1.1; letter-spacing:-.035em; margin:0; color:#fff4fc; }
+    .intro p:last-child { margin:8px 0 0; color:#b9b6ce; font-size:13px; }
+    .status-pill { display:flex; gap:9px; align-items:center; padding:10px 14px; border-radius:999px; border:1px solid rgba(248,201,130,.3); background:rgba(248,201,130,.07); color:#f9d8a6; font-size:12px; white-space:nowrap; }
+    .status-pill::before { content:''; width:7px; height:7px; border-radius:50%; background:#f9d18c; box-shadow:0 0 12px #f9d18c; }
+    .scene-wrapper { aspect-ratio:16/9; border-top:1px solid rgba(255,255,255,.05); border-bottom:1px solid rgba(255,255,255,.08); }
+    .scene-title { top:18px; font-family:Georgia,serif; font-style:italic; font-weight:500; letter-spacing:.02em; font-size:clamp(17px,2.5vw,29px); text-transform:capitalize; text-shadow:0 4px 22px rgba(180,120,255,.2); }
+    .scene-title::after { background:linear-gradient(90deg,transparent,#f6d1a0,transparent); }
+    .controls-panel { padding:26px clamp(20px,4vw,44px) 30px; background:linear-gradient(180deg,#181827,#111423); }
+    .controls-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:24px; }
+    .controls-heading h3 { font-size:15px; letter-spacing:.04em; margin:0; color:#f5eafd; }
+    .controls-heading p { margin:5px 0 0; font-size:12px; color:#9996b1; }
+    .action-btn { border:1px solid rgba(199,169,240,.35); background:rgba(165,115,224,.12); color:#f3e5ff; border-radius:999px; padding:10px 18px; font:600 12px system-ui; cursor:pointer; transition:background .2s,transform .2s; }
+    .action-btn:hover { background:rgba(165,115,224,.26); transform:translateY(-1px); }
+    .action-btn:focus-visible,.night-slider:focus-visible { outline:2px solid #eac5ff; outline-offset:4px; }
+    .controls-grid { gap:28px; }
+    .control-group { padding:18px 18px 25px; background:rgba(255,255,255,.025); border:1px solid rgba(213,186,244,.12); border-radius:16px; }
+    .control-label { font-size:13px; }
+    .control-range { font-size:11px; }
+    .night-slider { background:linear-gradient(90deg,#9a67c4,#474052); }
+    .night-slider::-webkit-slider-thumb { background:#f7cb92; box-shadow:0 0 0 4px rgba(247,203,146,.16); }
+    .night-slider::-moz-range-thumb { background:#f7cb92; }
+    .slider-badge { background:#f7cb92; border:0; }
+    .footer-note { text-align:center; padding:17px 18px 20px; color:#9e96b0; font-size:12px; letter-spacing:.035em; border-top:1px solid rgba(255,255,255,.05); }
+    .footer-note span { color:#e9bddc; }
+    @media(max-width:639px) { body{align-items:flex-start;padding:10px;} .app-card{border-radius:18px;} .intro{padding:22px 20px;} .status-pill{font-size:11px;} .scene-wrapper{aspect-ratio: 4/3;} .scene-title{top:12px;font-size:17px;} .controls-panel{padding:22px 16px 25px;} .controls-grid{gap:14px;} .control-group{padding:15px 15px 23px;} }
+    @media(prefers-reduced-motion:reduce){ .action-btn { transition:none; } }
+  </style>
+</head>
+<body>
+
+  <!-- Main Card Container -->
+  <main class="app-card">
+
+
+    <!-- Interactive Night Park Canvas Scene -->
+    <div class="scene-wrapper">
+      <!-- Subtle Floating Title Overlay -->
+      <h1 class="scene-title">marwan and ta2to2a</h1>
+      <canvas id="sceneCanvas"></canvas>
+    </div>
+
+    <!-- Sleek Dark-Slate Control Panel Docked Below the Scene -->
+    <section class="controls-panel" aria-label="Scene controls">
+
+      <div class="controls-grid">
+
+        <!-- 1. Woman Height Slider -->
+        <div class="control-group">
+          <div class="control-header">
+            <label for="womanHeight" class="control-label"><span style="color: #c084fc; font-weight: 600;">ta2to2a</span> Height</label>
+            <span class="control-range">140cm–200cm</span>
+          </div>
+          <div class="slider-track-wrapper">
+            <input
+              id="womanHeight"
+              type="range"
+              min="140"
+              max="200"
+              step="1"
+              value="153"
+              class="night-slider"
+              aria-label="ta2to2a Height in centimeters"
+            />
+            <span id="womanBadge" class="slider-badge">153cm</span>
+          </div>
+        </div>
+
+        <!-- 2. Man Height Slider -->
+        <div class="control-group">
+          <div class="control-header">
+            <label for="manHeight" class="control-label">marwan Height</label>
+            <span class="control-range">160cm–210cm</span>
+          </div>
+          <div class="slider-track-wrapper">
+            <input
+              id="manHeight"
+              type="range"
+              min="160"
+              max="210"
+              step="1"
+              value="180"
+              class="night-slider"
+              aria-label="marwan Height in centimeters"
+            />
+            <span id="manBadge" class="slider-badge">180cm</span>
+          </div>
+        </div>
+
+        <!-- 3. Walking Speed Slider -->
+        <div class="control-group">
+          <div class="control-header">
+            <label for="walkingSpeed" class="control-label">Walking Speed</label>
+            <span class="control-range">0.5x to 2.0x</span>
+          </div>
+          <div class="slider-track-wrapper">
+            <input
+              id="walkingSpeed"
+              type="range"
+              min="0.5"
+              max="2.0"
+              step="0.1"
+              value="1.0"
+              class="night-slider"
+              aria-label="Walking Speed multiplier"
+            />
+            <span id="speedBadge" class="slider-badge">1.0x</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. DOM Elements & Interactive State
+      // ============================================================
+      const canvas = document.getElementById('sceneCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const womanSlider = document.getElementById('womanHeight');
+      const manSlider = document.getElementById('manHeight');
+      const speedSlider = document.getElementById('walkingSpeed');
+
+      const womanBadge = document.getElementById('womanBadge');
+      const manBadge = document.getElementById('manBadge');
+      const speedBadge = document.getElementById('speedBadge');
+
+      const state = {
+        womanHeightCm: Number(womanSlider.value), // default 153
+        manHeightCm: Number(manSlider.value),     // default 180
+        walkingSpeed: Number(speedSlider.value),  // default 1.0
+        scrollDistance: 0,
+        walkPhase: 0,
+        time: 0
+      };
+
+      // Position live value badge directly beneath the slider thumb
+      function updateSliderBadge(slider, badge, text) {
+        badge.textContent = text;
+        const min = parseFloat(slider.min);
+        const max = parseFloat(slider.max);
+        const val = parseFloat(slider.value);
+        const ratio = (val - min) / (max - min);
+        const thumbRadius = 9;
+        const width = slider.offsetWidth || 200;
+        const centerPx = thumbRadius + ratio * (width - thumbRadius * 2);
+        badge.style.left = `${centerPx}px`;
+      }
+
+      function syncUI() {
+        updateSliderBadge(womanSlider, womanBadge, `${state.womanHeightCm}cm`);
+        updateSliderBadge(manSlider, manBadge, `${state.manHeightCm}cm`);
+        updateSliderBadge(speedSlider, speedBadge, `${state.walkingSpeed.toFixed(1)}x`);
+      }
+
+      womanSlider.addEventListener('input', () => {
+        state.womanHeightCm = Number(womanSlider.value);
+        syncUI();
+      });
+
+      manSlider.addEventListener('input', () => {
+        state.manHeightCm = Number(manSlider.value);
+        syncUI();
+      });
+
+      speedSlider.addEventListener('input', () => {
+        state.walkingSpeed = Number(speedSlider.value);
+        syncUI();
+      });
+
+      // ============================================================
+      // 2. Responsive Canvas Setup
+      // ============================================================
+      let logicalWidth = 1024;
+      let logicalHeight = 524;
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        logicalWidth = Math.max(320, rect.width);
+        logicalHeight = Math.max(200, rect.height);
+        canvas.width = Math.round(logicalWidth * dpr);
+        canvas.height = Math.round(logicalHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        syncUI();
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // ============================================================
+      // 3. Deterministic Starfield & Procedural Park Assets
+      // ============================================================
+      function mulberry32(seed) {
+        return function () {
+          let t = (seed += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const rand = mulberry32(4217);
+
+      const stars = Array.from({ length: 34 }, () => ({
+        x: rand(),
+        y: rand() * 0.36 + 0.02,
+        size: rand() * 1.1 + 0.4,
+        sparkle: rand() > 0.88,
+        phase: rand() * Math.PI * 2,
+        speed: 0.9 + rand() * 1.8
+      }));
+
+      // Soft drifting night clouds for depth in the upper sky
+      const clouds = Array.from({ length: 5 }, (_, i) => ({
+        x: rand(),
+        y: 0.07 + i * 0.055 + rand() * 0.02,
+        w: 0.14 + rand() * 0.12,
+        h: 0.032 + rand() * 0.022,
+        speed: 0.004 + rand() * 0.005,
+        alpha: 0.045 + rand() * 0.04
+      }));
+
+      // Small Nile boats / feluccas drifting softly along the mid-river
+      const riverBoats = [
+        { x: 0.24, yNorm: 0.06, speed: 0.0045, size: 1.0, light: '#fef08a' },
+        { x: 0.72, yNorm: 0.09, speed: -0.0038, size: 0.85, light: '#fbcfe8' },
+        { x: 0.88, yNorm: 0.05, speed: -0.0029, size: 0.75, light: '#fed7aa' }
+      ];
+
+      // Detailed cluster of stepped Nile towers matching the photo
+      const towers = [
+        { xRatio: 0.365, wRatio: 0.036, hRatio: 0.16, style: 'stepped', body: '#141926', side: '#0f131f' },
+        { xRatio: 0.398, wRatio: 0.044, hRatio: 0.21, style: 'classic', body: '#191f2e', side: '#121622' },
+        { xRatio: 0.438, wRatio: 0.048, hRatio: 0.23, style: 'warm',    body: '#1e1d26', side: '#15141c' },
+        { xRatio: 0.492, wRatio: 0.056, hRatio: 0.30, style: 'nbeLeft', body: '#1a202d', side: '#111622', greenSign: true },
+        { xRatio: 0.550, wRatio: 0.088, hRatio: 0.365, style: 'nbeMain', body: '#181e2a', side: '#10141e', greenSign: true }
+      ];
+
+      const towerWindows = towers.map((t, idx) => {
+        const cols = idx === 4 ? 10 : idx === 3 ? 6 : 5;
+        const rows = idx >= 3 ? 18 : 12;
+        const list = [];
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const hVal = rand();
+            if (hVal > 0.44) {
+              list.push({
+                rx: (c + 0.6) / (cols + 0.2),
+                ry: (r + 1.0) / (rows + 1.4),
+                lit: hVal > 0.68,
+                cool: idx >= 3 && hVal > 0.58,
+                phase: rand() * Math.PI * 2
+              });
+            }
+          }
+        }
+        return list;
+      });
+
+      const leftDistantBuildings = [
+        { xRatio: 0.212, wRatio: 0.026, hRatio: 0.095 },
+        { xRatio: 0.240, wRatio: 0.018, hRatio: 0.065 },
+        { xRatio: 0.312, wRatio: 0.042, hRatio: 0.115 }
+      ];
+
+      // Vertical reflection columns matching the exact colors on the water in the photo
+      const reflectionColumns = [
+        { xRatio: 0.225, wRatio: 0.030, color: '253, 224, 71',  alpha: 0.18 },
+        { xRatio: 0.330, wRatio: 0.045, color: '251, 191, 36',  alpha: 0.22 },
+        { xRatio: 0.435, wRatio: 0.055, color: '254, 240, 138', alpha: 0.26 },
+        { xRatio: 0.515, wRatio: 0.060, color: '255, 251, 235', alpha: 0.30 },
+        { xRatio: 0.592, wRatio: 0.075, color: '254, 243, 199', alpha: 0.32 },
+        { xRatio: 0.675, wRatio: 0.062, color: '244, 114, 182', alpha: 0.36 }, // pink/magenta glow under billboard
+        { xRatio: 0.775, wRatio: 0.058, color: '253, 224, 71',  alpha: 0.32 }, // golden mosque reflection
+        { xRatio: 0.855, wRatio: 0.060, color: '254, 249, 195', alpha: 0.22 },
+        { xRatio: 0.935, wRatio: 0.055, color: '251, 191, 36',  alpha: 0.24 }
+      ];
+
+      const rippleBands = Array.from({ length: 68 }, (_, i) => ({
+        yNorm: i / 67,
+        xNorm: rand(),
+        lenNorm: 0.03 + rand() * 0.10,
+        speed: 0.8 + rand() * 1.6,
+        phase: rand() * Math.PI * 2
+      }));
+
+      // Foreground wavy vertical reflection streaks (under the promenade posts)
+      const foregroundStreaks = [
+        { xRatio: 0.055, w: 4, color: '253, 224, 71' },
+        { xRatio: 0.145, w: 5, color: '254, 240, 138' },
+        { xRatio: 0.255, w: 4, color: '251, 191, 36' },
+        { xRatio: 0.445, w: 4, color: '253, 224, 71' },
+        { xRatio: 0.522, w: 7, color: '254, 240, 138' },
+        { xRatio: 0.562, w: 6, color: '253, 224, 71' },
+        { xRatio: 0.592, w: 5, color: '254, 249, 195' },
+        { xRatio: 0.678, w: 4, color: '251, 191, 36' },
+        { xRatio: 0.822, w: 5, color: '253, 224, 71' }
+      ];
+
+      // Streetlamp positions along the foreground walking path
+      const lamps = [
+        { x: 140 },
+        { x: 480 },
+        { x: 840 },
+        { x: 1200 }
+      ];
+      const lampSpan = 1440;
+
+      // Foreground bushes scrolling faster for depth
+      const fgBushes = [];
+      for (let i = 0; i < 16; i++) {
+        fgBushes.push({
+          x: i * 110 + rand() * 40,
+          w: 65 + rand() * 65,
+          h: 22 + rand() * 26
+        });
+      }
+      const fgSpan = 16 * 110;
+
+      // ============================================================
+      // 4. Inverse Kinematics Helper for Smooth 2-Bone Limbs
+      // ============================================================
+      function solveIK(ax, ay, tx, ty, len1, len2, bendDir) {
+        const dx = tx - ax;
+        const dy = ty - ay;
+        const dist = Math.max(0.001, Math.min(len1 + len2 - 0.01, Math.hypot(dx, dy)));
+        const baseAngle = Math.atan2(dy, dx);
+        const cosA = Math.max(-1, Math.min(1, (len1 * len1 + dist * dist - len2 * len2) / (2 * len1 * dist)));
+        const angleA = Math.acos(cosA);
+        const jointAngle = baseAngle + bendDir * angleA;
+        return {
+          x: ax + Math.cos(jointAngle) * len1,
+          y: ay + Math.sin(jointAngle) * len1
+        };
+      }
+
+      function drawLimb(ax, ay, bx, by, width, color) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
+        ctx.stroke();
+      }
+
+      // ============================================================
+      // 5. Drawing Environment Layers
+      // ============================================================
+      function drawSkyAndMoon(w, h) {
+        // Deep midnight navy-blue sky matching the photo
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+        skyGrad.addColorStop(0, '#0c1527');
+        skyGrad.addColorStop(0.45, '#121d33');
+        skyGrad.addColorStop(0.82, '#18243a');
+        skyGrad.addColorStop(1, '#1d273c');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Very subtle city light haze behind the Nile towers
+        const cityHaze = ctx.createRadialGradient(w * 0.58, h * 0.56, 20, w * 0.58, h * 0.56, w * 0.36);
+        cityHaze.addColorStop(0, 'rgba(251, 191, 36, 0.10)');
+        cityHaze.addColorStop(0.5, 'rgba(148, 163, 184, 0.06)');
+        cityHaze.addColorStop(1, 'rgba(12, 21, 39, 0)');
+        ctx.fillStyle = cityHaze;
+        ctx.fillRect(0, h * 0.18, w, h * 0.48);
+
+        stars.forEach((s) => {
+          const twinkle = 0.22 + 0.45 * Math.sin(state.time * s.speed + s.phase);
+          const x = s.x * w;
+          const y = s.y * h;
+          ctx.save();
+          ctx.globalAlpha = twinkle;
+          ctx.fillStyle = '#e2e8f0';
+          ctx.beginPath();
+          ctx.arc(x, y, s.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // Soft drifting night clouds
+        clouds.forEach((c) => {
+          const cx = (((c.x + state.time * c.speed) % 1.3) - 0.15) * w;
+          const cy = c.y * h;
+          const cw = c.w * w;
+          const ch = c.h * h;
+          const cloudGrad = ctx.createRadialGradient(cx, cy, ch * 0.2, cx, cy, cw * 0.55);
+          cloudGrad.addColorStop(0, `rgba(148, 163, 184, ${c.alpha})`);
+          cloudGrad.addColorStop(1, 'rgba(12, 21, 39, 0)');
+          ctx.fillStyle = cloudGrad;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, cw * 0.55, ch, 0, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Distant airplane blinking light gliding smoothly across the sky
+        const planeProgress = (state.time * 0.022) % 1.25 - 0.12;
+        const px = planeProgress * w;
+        const py = h * (0.14 - planeProgress * 0.04);
+        const blink = Math.sin(state.time * 7.5) > 0.6;
+        ctx.save();
+        ctx.fillStyle = blink ? '#f87171' : 'rgba(248, 250, 252, 0.55)';
+        ctx.beginPath();
+        ctx.arc(px, py, blink ? 2.2 : 1.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawSkyline(w, h, horizonY) {
+        const drift = Math.sin(state.time * 0.28) * 1.4;
+
+        // Distant faint left horizon buildings
+        ctx.fillStyle = '#121928';
+        leftDistantBuildings.forEach((b, i) => {
+          const bx = b.xRatio * w + drift * 0.35;
+          const bw = b.wRatio * w;
+          const bh = b.hRatio * h;
+          ctx.fillRect(bx, horizonY - bh, bw, bh + 4);
+          // Subtle dim warm windows
+          ctx.fillStyle = 'rgba(253, 224, 71, 0.22)';
+          for (let r = 0; r < 5; r++) {
+            for (let c = 0; c < 3; c++) {
+              if ((r + c + i) % 2 === 0) {
+                ctx.fillRect(bx + 4 + c * (bw * 0.28), horizonY - bh + 6 + r * (bh * 0.16), 2.5, 3);
+              }
+            }
+          }
+          ctx.fillStyle = '#121928';
+        });
+
+        // Right shore buildings, glowing red-orange billboard & illuminated mosque/minaret
+        const shoreDrift = drift * 0.55;
+
+        // Glowing red-orange rooftop billboard beside the twin towers
+        const bbX = w * 0.642 + shoreDrift;
+        const bbY = horizonY - h * 0.118;
+        const bbW = w * 0.058;
+        const bbH = h * 0.036;
+        // Billboard base building
+        ctx.fillStyle = '#151926';
+        ctx.fillRect(bbX - w * 0.008, bbY + bbH, bbW + w * 0.02, h * 0.085);
+        // Billboard halo
+        const bbPulse = 0.88 + 0.12 * Math.sin(state.time * 2.2);
+        const bbHalo = ctx.createRadialGradient(bbX + bbW * 0.5, bbY + bbH * 0.5, 2, bbX + bbW * 0.5, bbY + bbH * 0.5, bbW * 1.4);
+        bbHalo.addColorStop(0, `rgba(251, 146, 60, ${0.42 * bbPulse})`);
+        bbHalo.addColorStop(0.5, `rgba(239, 68, 68, ${0.18 * bbPulse})`);
+        bbHalo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = bbHalo;
+        ctx.beginPath();
+        ctx.arc(bbX + bbW * 0.5, bbY + bbH * 0.5, bbW * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+        // Billboard glowing face
+        const bbGrad = ctx.createLinearGradient(bbX, bbY, bbX, bbY + bbH);
+        bbGrad.addColorStop(0, '#fef08a');
+        bbGrad.addColorStop(0.5, '#fb923c');
+        bbGrad.addColorStop(1, '#ef4444');
+        ctx.fillStyle = bbGrad;
+        ctx.fillRect(bbX, bbY, bbW, bbH);
+
+        // Illuminated golden mosque & tall minaret on the right
+        const mX = w * 0.772 + shoreDrift;
+        const mBaseY = horizonY;
+        const mMinW = Math.max(8, w * 0.015);
+        const mMinH = h * 0.145;
+        // Soft golden aura around mosque & minaret
+        const mAura = ctx.createRadialGradient(mX + mMinW * 0.5, mBaseY - mMinH * 0.55, 2, mX + mMinW * 0.5, mBaseY - mMinH * 0.55, w * 0.065);
+        mAura.addColorStop(0, 'rgba(253, 224, 71, 0.34)');
+        mAura.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.fillStyle = mAura;
+        ctx.beginPath();
+        ctx.arc(mX + mMinW * 0.5, mBaseY - mMinH * 0.55, w * 0.065, 0, Math.PI * 2);
+        ctx.fill();
+        // Mosque dome & building
+        ctx.fillStyle = '#3b3322';
+        ctx.fillRect(mX - w * 0.036, mBaseY - h * 0.068, w * 0.056, h * 0.068);
+        ctx.fillStyle = '#b49448';
+        ctx.beginPath();
+        ctx.arc(mX - w * 0.012, mBaseY - h * 0.068, w * 0.018, Math.PI, Math.PI * 2);
+        ctx.fill();
+        // Tall golden minaret shaft + balcony + dome
+        ctx.fillStyle = '#d4b45c';
+        ctx.fillRect(mX, mBaseY - mMinH, mMinW, mMinH);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(mX - 2, mBaseY - mMinH * 0.68, mMinW + 4, 3);
+        ctx.fillRect(mX - 2, mBaseY - mMinH * 0.38, mMinW + 4, 2.5);
+        ctx.beginPath();
+        ctx.arc(mX + mMinW * 0.5, mBaseY - mMinH, mMinW * 0.45, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(mX + mMinW * 0.5 - 1, mBaseY - mMinH - 8, 2, 8);
+
+        // Adjacent right white/lit hotel block
+        const rbx = w * 0.805 + shoreDrift;
+        const rbw = w * 0.056;
+        const rbh = h * 0.11;
+        ctx.fillStyle = '#2b2926';
+        ctx.fillRect(rbx, horizonY - rbh, rbw, rbh);
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.55)';
+        ctx.fillRect(rbx + 4, horizonY - rbh + 8, rbw * 0.42, rbh * 0.72);
+        ctx.fillStyle = '#181c28';
+        ctx.fillRect(w * 0.865 + shoreDrift, horizonY - h * 0.088, w * 0.08, h * 0.088);
+        ctx.fillStyle = 'rgba(254, 249, 195, 0.72)';
+        ctx.fillRect(w * 0.89 + shoreDrift, horizonY - h * 0.042, w * 0.09, h * 0.028);
+
+        // Main Nile towers cluster (including twin NBE towers with vertical light strips & green signs)
+        towers.forEach((t, tIdx) => {
+          const tx = t.xRatio * w + drift;
+          const tw = t.wRatio * w;
+          const th = t.hRatio * h;
+          const ty = horizonY - th;
+
+          // Subtle side bevel for realistic 3D perspective
+          const sideW = tw * 0.24;
+          ctx.fillStyle = t.side;
+          ctx.fillRect(tx, ty + 4, sideW, th);
+
+          // Main dark glass facade
+          const bodyGrad = ctx.createLinearGradient(tx + sideW, ty, tx + tw, ty);
+          bodyGrad.addColorStop(0, t.body);
+          bodyGrad.addColorStop(1, '#121722');
+          ctx.fillStyle = bodyGrad;
+          ctx.fillRect(tx + sideW, ty, tw - sideW, th + 2);
+
+          // Crisp vertical glowing white-cream light strips on the twin NBE towers
+          if (t.style === 'nbeMain' || t.style === 'nbeLeft') {
+            const stripGlow = 0.90 + 0.10 * Math.sin(state.time * 1.9 + tIdx);
+            // Rooftop antenna mast + blinking red aviation beacon
+            const mastX = tx + sideW + (tw - sideW) * 0.5;
+            const mastTopY = ty - h * 0.048;
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(mastX, ty - h * 0.015);
+            ctx.lineTo(mastX, mastTopY);
+            ctx.stroke();
+
+            const beaconOn = Math.sin(state.time * 3.4 + tIdx * 1.7) > 0.2;
+            ctx.save();
+            ctx.fillStyle = beaconOn ? '#ef4444' : 'rgba(239, 68, 68, 0.25)';
+            if (beaconOn) {
+              ctx.shadowColor = '#ef4444';
+              ctx.shadowBlur = 8;
+            }
+            ctx.beginPath();
+            ctx.arc(mastX, mastTopY, 2.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            ctx.strokeStyle = '#fefce8';
+            ctx.shadowColor = '#fef08a';
+            ctx.shadowBlur = 10;
+            ctx.lineWidth = t.style === 'nbeMain' ? 2.4 : 1.7;
+            ctx.globalAlpha = stripGlow;
+            ctx.beginPath();
+            ctx.moveTo(tx + sideW + 2, ty + 2);
+            ctx.lineTo(tx + sideW + 2, ty + th - 2);
+            ctx.moveTo(tx + tw - 2, ty + 2);
+            ctx.lineTo(tx + tw - 2, ty + th - 2);
+            ctx.stroke();
+            ctx.restore();
+
+            // Subtle vertical architectural mullions on the glass curtain wall
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+            ctx.lineWidth = 1;
+            const mullions = t.style === 'nbeMain' ? 5 : 3;
+            for (let m = 1; m <= mullions; m++) {
+              const mx = tx + sideW + ((tw - sideW) * m) / (mullions + 1);
+              ctx.beginPath();
+              ctx.moveTo(mx, ty + 4);
+              ctx.lineTo(mx, ty + th - 4);
+              ctx.stroke();
+            }
+
+            // Iconic glowing green rooftop & base signage bar
+            ctx.save();
+            ctx.fillStyle = '#4ade80';
+            ctx.shadowColor = '#22c55e';
+            ctx.shadowBlur = 8;
+            ctx.globalAlpha = 0.92;
+            const signW = (tw - sideW) * 0.56;
+            const signX = tx + sideW + (tw - sideW) * 0.22;
+            ctx.fillRect(signX, ty - h * 0.015, signW, Math.max(4, h * 0.011));
+            // Lower podium green sign
+            ctx.fillRect(signX - 2, horizonY - h * 0.032, signW * 0.72, Math.max(3, h * 0.008));
+            ctx.restore();
+          } else if (t.style === 'warm') {
+            ctx.strokeStyle = 'rgba(253, 224, 71, 0.35)';
+            ctx.lineWidth = 1.2;
+            ctx.strokeRect(tx + sideW + 1, ty + 2, tw - sideW - 2, th);
+          }
+
+          // Animated windows across the tower facade
+          towerWindows[tIdx].forEach((win) => {
+            const shimmer = 0.62 + 0.38 * Math.sin(state.time * 1.4 + win.phase);
+            const wx = tx + sideW + win.rx * (tw - sideW - 4);
+            const wy = ty + win.ry * (th - 8);
+            const ww = Math.max(1.8, (tw - sideW) * 0.055);
+            const wh = Math.max(1.8, th * 0.012);
+
+            if (win.cool) {
+              ctx.fillStyle = `rgba(241, 245, 249, ${0.58 * shimmer})`;
+            } else if (win.lit) {
+              ctx.fillStyle = `rgba(254, 240, 138, ${0.52 * shimmer})`;
+            } else {
+              ctx.fillStyle = `rgba(148, 163, 184, ${0.20 * shimmer})`;
+            }
+            ctx.fillRect(wx, wy, ww, wh);
+          });
+        });
+
+        // Glowing waterfront corniche lights lining the entire far bank
+        const shoreLights = 36;
+        for (let i = 0; i < shoreLights; i++) {
+          const t = i / (shoreLights - 1);
+          const lx = w * 0.14 + t * w * 0.86;
+          const pulse = 0.65 + 0.35 * Math.sin(state.time * 2.6 + i * 0.9);
+          const isPink = lx > w * 0.63 && lx < w * 0.72;
+          ctx.fillStyle = isPink
+            ? `rgba(244, 114, 182, ${0.72 * pulse})`
+            : `rgba(254, 240, 138, ${0.78 * pulse})`;
+          ctx.beginPath();
+          ctx.arc(lx, horizonY - 1, isPink ? 2.4 : 1.9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawHillsAndTrees(w, h, horizonY) {
+        // Deep dark river surface matching the photo
+        const waterGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+        waterGrad.addColorStop(0, '#0f1626');
+        waterGrad.addColorStop(0.28, '#0b101b');
+        waterGrad.addColorStop(0.68, '#07090f');
+        waterGrad.addColorStop(1, '#040509');
+        ctx.fillStyle = waterGrad;
+        ctx.fillRect(0, horizonY, w, h - horizonY);
+
+        // Soft vertical glowing reflection columns cast by towers, pink neon, and mosque
+        reflectionColumns.forEach((col, idx) => {
+          const cx = col.xRatio * w;
+          const cw = col.wRatio * w;
+          const shimmer = 0.85 + 0.15 * Math.sin(state.time * 1.9 + idx);
+          const colGrad = ctx.createLinearGradient(cx, horizonY, cx, horizonY + h * 0.34);
+          colGrad.addColorStop(0, `rgba(${col.color}, ${col.alpha * shimmer})`);
+          colGrad.addColorStop(0.55, `rgba(${col.color}, ${col.alpha * 0.42 * shimmer})`);
+          colGrad.addColorStop(1, `rgba(${col.color}, 0)`);
+          ctx.fillStyle = colGrad;
+          ctx.fillRect(cx - cw * 0.5, horizonY, cw, h * 0.34);
+        });
+
+        // Horizontal shimmering Nile water ripples moving gently
+        const rippleSpeedFactor = 0.65 + state.walkingSpeed * 0.45;
+        rippleBands.forEach((r) => {
+          const ry = horizonY + 4 + r.yNorm * (h * 0.24);
+          const waveX = Math.sin(state.time * r.speed * rippleSpeedFactor + r.phase) * 10;
+          const rx = ((r.xNorm * w + waveX - state.scrollDistance * 0.06) % (w + 100) + (w + 100)) % (w + 100) - 50;
+          const rw = r.lenNorm * w * (0.72 + 0.28 * Math.cos(state.time * 2.1 + r.phase));
+          const alpha = (0.16 + 0.24 * Math.sin(state.time * 2.6 * rippleSpeedFactor + r.phase)) * (1 - r.yNorm * 0.35);
+
+          let rgb = '254, 240, 138';
+          if (rx > w * 0.62 && rx < w * 0.74) {
+            rgb = '244, 114, 182';
+          } else if (rx > w * 0.48 && rx < w * 0.62) {
+            rgb = '255, 251, 235';
+          }
+          ctx.strokeStyle = `rgba(${rgb}, ${Math.max(0.04, alpha)})`;
+          ctx.lineWidth = 1.2 + r.yNorm * 1.1;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.quadraticCurveTo(rx + rw * 0.5, ry - 1.5, rx + rw, ry);
+          ctx.stroke();
+        });
+
+        // Drifting small Nile boats / feluccas with warm bow lights and water trails
+        riverBoats.forEach((b, idx) => {
+          const bx = (((b.x + state.time * b.speed) % 1.2) + 1.2) % 1.2 * w - w * 0.1;
+          const by = horizonY + b.yNorm * h + Math.sin(state.time * 1.8 + idx) * 1.2;
+          const s = b.size * Math.max(0.75, w / 950);
+
+          // Faint trailing wake
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.14)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          const dir = b.speed >= 0 ? -1 : 1;
+          ctx.moveTo(bx, by + 2 * s);
+          ctx.lineTo(bx + dir * 24 * s, by + 3 * s);
+          ctx.stroke();
+
+          // Boat hull silhouette
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.moveTo(bx - 12 * s, by);
+          ctx.quadraticCurveTo(bx, by + 5 * s, bx + 12 * s, by);
+          ctx.lineTo(bx + 8 * s, by - 3 * s);
+          ctx.lineTo(bx - 8 * s, by - 3 * s);
+          ctx.closePath();
+          ctx.fill();
+
+          // Tiny glowing cabin/deck light
+          const glow = 0.72 + 0.28 * Math.sin(state.time * 3.1 + idx * 2);
+          ctx.save();
+          ctx.fillStyle = b.light;
+          ctx.globalAlpha = glow;
+          ctx.shadowColor = b.light;
+          ctx.shadowBlur = 7;
+          ctx.beginPath();
+          ctx.arc(bx + (b.speed >= 0 ? 5 : -5) * s, by - 2.5 * s, 1.8 * s, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      function drawGroundAndPath(w, h, groundY) {
+        // Diagonal Nile promenade / walkway sloping down from left to right just like the photo
+        const pierStartX = -w * 0.03;
+        const pierStartY = h * 0.675;
+        const pierEndX = w * 1.03;
+        const pierEndY = h * 0.865;
+        const pierThickness = Math.max(16, h * 0.038);
+
+        ctx.save();
+        // Promenade deck surface (warm softly lit stone)
+        const deckGrad = ctx.createLinearGradient(0, pierStartY, 0, pierEndY + pierThickness);
+        deckGrad.addColorStop(0, '#443d39');
+        deckGrad.addColorStop(1, '#262324');
+        ctx.fillStyle = deckGrad;
+        ctx.beginPath();
+        ctx.moveTo(pierStartX, pierStartY);
+        ctx.lineTo(pierEndX, pierEndY);
+        ctx.lineTo(pierEndX, pierEndY + pierThickness);
+        ctx.lineTo(pierStartX, pierStartY + pierThickness);
+        ctx.closePath();
+        ctx.fill();
+
+        // Promenade top & bottom safety railings
+        ctx.strokeStyle = 'rgba(226, 218, 204, 0.34)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(pierStartX, pierStartY - 8);
+        ctx.lineTo(pierEndX, pierEndY - 8);
+        ctx.moveTo(pierStartX, pierStartY - 4);
+        ctx.lineTo(pierEndX, pierEndY - 4);
+        ctx.stroke();
+
+        // Subtle stone promenade benches positioned between lamp posts
+        [0.18, 0.42, 0.68, 0.88].forEach((bt) => {
+          const bx = pierStartX + (pierEndX - pierStartX) * bt;
+          const by = pierStartY + (pierEndY - pierStartY) * bt;
+          ctx.fillStyle = '#2d2624';
+          ctx.fillRect(bx - 12, by - 7, 24, 3.5);
+          ctx.fillStyle = '#191518';
+          ctx.fillRect(bx - 10, by - 4, 2.5, 5);
+          ctx.fillRect(bx + 7.5, by - 4, 2.5, 5);
+        });
+
+        // Glowing warm promenade lamp posts evenly spaced along the pier
+        const postCount = 13;
+        for (let i = 0; i <= postCount; i++) {
+          const t = i / postCount;
+          const px = pierStartX + (pierEndX - pierStartX) * t;
+          const py = pierStartY + (pierEndY - pierStartY) * t;
+          const glowA = 0.72 + 0.28 * Math.sin(state.time * 2.2 + i);
+
+          ctx.strokeStyle = 'rgba(20, 20, 28, 0.85)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(px, py + 4);
+          ctx.lineTo(px, py - 24);
+          ctx.stroke();
+
+          const lampHalo = ctx.createRadialGradient(px, py - 25, 1, px, py - 25, 14);
+          lampHalo.addColorStop(0, `rgba(254, 240, 138, ${0.75 * glowA})`);
+          lampHalo.addColorStop(1, 'rgba(251, 191, 36, 0)');
+          ctx.fillStyle = lampHalo;
+          ctx.beginPath();
+          ctx.arc(px, py - 25, 14, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = `rgba(255, 248, 200, ${glowA})`;
+          ctx.beginPath();
+          ctx.arc(px, py - 25, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Small moored wooden boat bobbing gently beside the pier (like the photo)
+        const boatX = w * 0.455;
+        const boatY = h * 0.805 + Math.sin(state.time * 1.9) * 1.8;
+        ctx.fillStyle = '#252124';
+        ctx.beginPath();
+        ctx.moveTo(boatX - 24, boatY - 2);
+        ctx.quadraticCurveTo(boatX, boatY + 9, boatX + 26, boatY - 4);
+        ctx.lineTo(boatX + 18, boatY - 6);
+        ctx.lineTo(boatX - 18, boatY - 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(214, 198, 170, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Foreground wavy golden light streaks reflecting in the dark water beneath the pier
+        foregroundStreaks.forEach((st, idx) => {
+          const sx = st.xRatio * w;
+          const syStart = pierStartY + (pierEndY - pierStartY) * st.xRatio + pierThickness + 6;
+          const syEnd = Math.min(h, syStart + h * 0.19);
+          if (syStart >= h) return;
+
+          ctx.strokeStyle = `rgba(${st.color}, 0.55)`;
+          ctx.lineWidth = st.w * 0.55;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          for (let y = syStart; y <= syEnd; y += 5) {
+            const wobble = Math.sin(y * 0.22 + state.time * 3.1 + idx * 1.4) * 4.2;
+            if (y === syStart) ctx.moveTo(sx + wobble, y);
+            else ctx.lineTo(sx + wobble, y);
+          }
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // Foreground translucent walking deck strip so the couple stays grounded while the river shows underneath
+        const pathTop = groundY - 10;
+        const pathBottom = groundY + 18;
+        const pathGrad = ctx.createLinearGradient(0, pathTop, 0, pathBottom);
+        pathGrad.addColorStop(0, 'rgba(20, 21, 34, 0.72)');
+        pathGrad.addColorStop(0.5, 'rgba(30, 31, 48, 0.80)');
+        pathGrad.addColorStop(1, 'rgba(10, 12, 20, 0.72)');
+        ctx.fillStyle = pathGrad;
+        ctx.fillRect(0, pathTop, w, pathBottom - pathTop);
+
+        const stoneSpacing = 120;
+        const sOffset = (state.scrollDistance * 1.0) % stoneSpacing;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+        for (let x = -sOffset; x < w + stoneSpacing; x += stoneSpacing) {
+          ctx.beginPath();
+          ctx.ellipse(x, groundY + 4, 24, 3.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawStreetLamps(w, h, groundY) {
+        const offset = (state.scrollDistance * 0.92) % lampSpan;
+        const lampHeight = Math.min(195, h * 0.39);
+
+        for (let pass = -1; pass <= 2; pass++) {
+          const base = pass * lampSpan - offset;
+          lamps.forEach((lamp) => {
+            const x = base + lamp.x;
+            if (x < -180 || x > w + 180) return;
+
+            const poleBaseY = groundY - 12;
+            const lanternY = poleBaseY - lampHeight;
+            const lanternPulse = 0.92 + 0.08 * Math.sin(state.time * 3.1 + lamp.x);
+
+            const haloR = lampHeight * 0.62 * lanternPulse;
+            const halo = ctx.createRadialGradient(x, lanternY, 4, x, lanternY, haloR);
+            halo.addColorStop(0, 'rgba(255, 224, 128, 0.52)');
+            halo.addColorStop(0.35, 'rgba(249, 185, 56, 0.20)');
+            halo.addColorStop(1, 'rgba(249, 185, 56, 0)');
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(x, lanternY, haloR, 0, Math.PI * 2);
+            ctx.fill();
+
+            const pool = ctx.createRadialGradient(x, groundY, 4, x, groundY, haloR * 0.9);
+            pool.addColorStop(0, 'rgba(249, 185, 56, 0.14)');
+            pool.addColorStop(1, 'rgba(249, 185, 56, 0)');
+            ctx.fillStyle = pool;
+            ctx.beginPath();
+            ctx.ellipse(x, groundY + 4, haloR * 0.9, 18, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#151423';
+            ctx.fillRect(x - 3.5, lanternY + 12, 7, lampHeight - 12);
+            ctx.beginPath();
+            ctx.moveTo(x - 10, poleBaseY);
+            ctx.lineTo(x + 10, poleBaseY);
+            ctx.lineTo(x + 6, poleBaseY - 18);
+            ctx.lineTo(x - 6, poleBaseY - 18);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#ffd973';
+            ctx.beginPath();
+            ctx.moveTo(x - 11, lanternY - 6);
+            ctx.lineTo(x + 11, lanternY - 6);
+            ctx.lineTo(x + 8, lanternY + 12);
+            ctx.lineTo(x - 8, lanternY + 12);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#151423';
+            ctx.beginPath();
+            ctx.moveTo(x - 15, lanternY - 6);
+            ctx.lineTo(x, lanternY - 18);
+            ctx.lineTo(x + 15, lanternY - 6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillRect(x - 10, lanternY + 11, 20, 4);
+          });
+        }
+      }
+
+      function drawForegroundBushes(w, h) {
+        const offset = (state.scrollDistance * 1.32) % fgSpan;
+        ctx.fillStyle = '#0a0c16';
+
+        for (let pass = -1; pass <= 2; pass++) {
+          const base = pass * fgSpan - offset;
+          if (base > w + 200 || base + fgSpan < -200) continue;
+
+          fgBushes.forEach((b) => {
+            const x = base + b.x;
+            ctx.beginPath();
+            ctx.ellipse(x, h + 6, b.w * 0.55, b.h * 0.95, 0, Math.PI, Math.PI * 2);
+            ctx.ellipse(x + b.w * 0.35, h + 8, b.w * 0.38, b.h * 0.72, 0, Math.PI, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+      }
+
+      // ============================================================
+      // 6. Articulated Flat-Vector Couple (Feet Grounded + Hands Linked)
+      // ============================================================
+      function computeCharacterGeometry(x, groundY, heightCm, phaseOffset, isWoman, pxPerCm) {
+        const totalH = heightCm * pxPerCm;
+        const bob = Math.abs(Math.sin(state.walkPhase + phaseOffset)) * (totalH * 0.022);
+
+        const hipY = groundY - totalH * 0.47 - bob;
+        const shoulderY = groundY - totalH * 0.76 - bob;
+        const headR = totalH * 0.088;
+        const headY = shoulderY - headR * 1.25;
+
+        const thighLen = totalH * 0.245;
+        const shinLen = totalH * 0.235;
+        const upperArmLen = totalH * 0.165;
+        const lowerArmLen = totalH * 0.155;
+
+        const strideLen = totalH * 0.19;
+        const liftH = totalH * 0.065;
+
+        function footTarget(phase) {
+          const s = Math.sin(phase);
+          const c = Math.cos(phase);
+          const fx = x + s * strideLen;
+          const fy = groundY - Math.max(0, c) * liftH;
+          return { x: fx, y: fy };
+        }
+
+        const pBack = state.walkPhase + phaseOffset + Math.PI;
+        const pFront = state.walkPhase + phaseOffset;
+
+        const backFoot = footTarget(pBack);
+        const frontFoot = footTarget(pFront);
+
+        const backKnee = solveIK(x, hipY, backFoot.x, backFoot.y, thighLen, shinLen, -1);
+        const frontKnee = solveIK(x, hipY, frontFoot.x, frontFoot.y, thighLen, shinLen, -1);
+
+        const swingAngle = Math.sin(pBack) * 0.42;
+        const outerElbow = {
+          x: x + Math.sin(swingAngle) * upperArmLen,
+          y: shoulderY + Math.cos(swingAngle) * upperArmLen
+        };
+        const outerHand = {
+          x: outerElbow.x + Math.sin(swingAngle + 0.28) * lowerArmLen,
+          y: outerElbow.y + Math.cos(swingAngle + 0.28) * lowerArmLen
+        };
+
+        return {
+          x,
+          groundY,
+          totalH,
+          hipY,
+          shoulderY,
+          headR,
+          headY,
+          upperArmLen,
+          lowerArmLen,
+          backFoot,
+          frontFoot,
+          backKnee,
+          frontKnee,
+          outerElbow,
+          outerHand,
+          isWoman
+        };
+      }
+
+      function drawShoe(fx, fy, color, scale) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.roundRect(fx - 4 * scale, fy - 4.5 * scale, 16 * scale, 6.5 * scale, 3 * scale);
+        ctx.fill();
+      }
+
+      function drawCouple(w, h, groundY) {
+        const pxPerCm = Math.min(w * 0.0022, h * 0.00295) * 0.98;
+        const centerX = w * 0.5;
+        const gap = Math.max(46, 56 * (pxPerCm / 1.45));
+
+        const womanX = centerX - gap * 0.72;
+        const manX = centerX + gap * 0.78;
+
+        const woman = computeCharacterGeometry(womanX, groundY, state.womanHeightCm, 0, true, pxPerCm);
+        const man = computeCharacterGeometry(manX, groundY, state.manHeightCm, 0.35, false, pxPerCm);
+
+        const handTargetX = (woman.x + man.x) * 0.5 + 2;
+        const avgShoulderY = (woman.shoulderY + man.shoulderY) * 0.5;
+        const avgArmReach = (woman.upperArmLen + man.upperArmLen) * 0.95;
+        const handSwayX = Math.sin(state.walkPhase + 0.18) * 5;
+        const handSwayY = Math.cos(state.walkPhase * 2) * 3;
+        const handPoint = {
+          x: handTargetX + handSwayX,
+          y: avgShoulderY + avgArmReach + handSwayY
+        };
+
+        const womanInnerElbow = solveIK(
+          woman.x,
+          woman.shoulderY,
+          handPoint.x,
+          handPoint.y,
+          woman.upperArmLen,
+          woman.lowerArmLen,
+          1
+        );
+        const manInnerElbow = solveIK(
+          man.x,
+          man.shoulderY,
+          handPoint.x,
+          handPoint.y,
+          man.upperArmLen,
+          man.lowerArmLen,
+          -1
+        );
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+        ctx.beginPath();
+        ctx.ellipse(woman.x, groundY + 2, woman.totalH * 0.16, 4.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(man.x, groundY + 2, man.totalH * 0.18, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // ---------------- WOMAN ----------------
+        const wScale = woman.totalH / 220;
+        const wHairSway = Math.sin(state.walkPhase) * 4.5;
+        const wHairSecondary = Math.cos(state.walkPhase * 1.1) * 2.5;
+
+        // Back leg
+        drawLimb(woman.x, woman.hipY, woman.backKnee.x, woman.backKnee.y, 12.5 * wScale, '#1b1d30');
+        drawLimb(woman.backKnee.x, woman.backKnee.y, woman.backFoot.x, woman.backFoot.y - 3 * wScale, 9.5 * wScale, '#1b1d30');
+        drawShoe(woman.backFoot.x, woman.backFoot.y, '#e2d9f3', wScale);
+
+        // Outer arm (drawn behind torso)
+        drawLimb(woman.x, woman.shoulderY, woman.outerElbow.x, woman.outerElbow.y, 8.5 * wScale, '#6d4c93');
+        drawLimb(woman.outerElbow.x, woman.outerElbow.y, woman.outerHand.x, woman.outerHand.y, 7 * wScale, '#f4c2a8');
+
+        // Textured, shaggy wolf cut (back volume + choppy tapered layers)
+        ctx.fillStyle = '#11121c';
+        ctx.beginPath();
+        // High choppy crown
+        ctx.moveTo(woman.x + woman.headR * 0.52, woman.headY - woman.headR * 0.45);
+        ctx.bezierCurveTo(
+          woman.x + woman.headR * 0.28,
+          woman.headY - woman.headR * 1.56,
+          woman.x - woman.headR * 1.35,
+          woman.headY - woman.headR * 1.52,
+          woman.x - woman.headR * 1.68 - wHairSway * 0.25,
+          woman.headY - woman.headR * 0.35
+        );
+        // Upper shaggy wing flaring out near cheek
+        ctx.quadraticCurveTo(
+          woman.x - woman.headR * 2.18 - wHairSway * 0.45,
+          woman.headY + woman.headR * 0.15,
+          woman.x - woman.headR * 1.82 - wHairSway * 0.55,
+          woman.headY + woman.headR * 0.62
+        );
+        // Mid choppy spike layer
+        ctx.quadraticCurveTo(
+          woman.x - woman.headR * 2.48 - wHairSway * 0.72,
+          woman.headY + woman.headR * 1.18,
+          woman.x - woman.headR * 1.98 - wHairSway * 0.8,
+          woman.headY + woman.headR * 1.68
+        );
+        // Lower wispy tapered wolf-cut tail
+        ctx.quadraticCurveTo(
+          woman.x - woman.headR * 2.38 - wHairSway * 0.95,
+          woman.headY + woman.headR * 2.35,
+          woman.x - woman.headR * 1.52 - wHairSway * 1.05,
+          woman.headY + woman.headR * 3.18
+        );
+        // Second tapered wispy point
+        ctx.quadraticCurveTo(
+          woman.x - woman.headR * 1.15 - wHairSecondary * 0.75,
+          woman.headY + woman.headR * 2.75,
+          woman.x - woman.headR * 0.82 - wHairSway * 0.65,
+          woman.headY + woman.headR * 3.35
+        );
+        // Tapered inner edge curving back behind neck
+        ctx.quadraticCurveTo(
+          woman.x - woman.headR * 0.18 - wHairSway * 0.35,
+          woman.headY + woman.headR * 2.55,
+          woman.x + woman.headR * 0.38,
+          woman.headY + woman.headR * 1.25
+        );
+        ctx.closePath();
+        ctx.fill();
+
+        // Choppy textured highlights for wolf-cut depth
+        ctx.strokeStyle = 'rgba(203, 213, 225, 0.28)';
+        ctx.lineWidth = 1.9 * wScale;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(woman.x - woman.headR * 0.45, woman.headY - woman.headR * 1.05);
+        ctx.quadraticCurveTo(
+          woman.x - woman.headR * 1.52 - wHairSway * 0.35,
+          woman.headY - woman.headR * 0.35,
+          woman.x - woman.headR * 2.02 - wHairSway * 0.55,
+          woman.headY + woman.headR * 0.42
+        );
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(192, 132, 252, 0.22)';
+        ctx.lineWidth = 1.6 * wScale;
+        ctx.beginPath();
+        ctx.moveTo(woman.x - woman.headR * 1.05 - wHairSway * 0.35, woman.headY + woman.headR * 0.95);
+        ctx.quadraticCurveTo(
+          woman.x - woman.headR * 1.95 - wHairSway * 0.72,
+          woman.headY + woman.headR * 1.65,
+          woman.x - woman.headR * 1.62 - wHairSway * 0.9,
+          woman.headY + woman.headR * 2.68
+        );
+        ctx.stroke();
+
+        // Front leg
+        drawLimb(woman.x, woman.hipY, woman.frontKnee.x, woman.frontKnee.y, 13 * wScale, '#25273e');
+        drawLimb(woman.frontKnee.x, woman.frontKnee.y, woman.frontFoot.x, woman.frontFoot.y - 3 * wScale, 10 * wScale, '#25273e');
+        drawShoe(woman.frontFoot.x, woman.frontFoot.y, '#f3e8ff', wScale);
+
+        // Flattering fitted lavender-mauve sweater/top
+        ctx.fillStyle = '#8b68b3';
+        ctx.beginPath();
+        ctx.moveTo(woman.x - 10.5 * wScale, woman.shoulderY - 4 * wScale);
+        ctx.lineTo(woman.x + 11.5 * wScale, woman.shoulderY - 4 * wScale);
+        ctx.quadraticCurveTo(woman.x + 12 * wScale, woman.hipY - 12 * wScale, woman.x + 8.5 * wScale, woman.hipY - 2 * wScale);
+        ctx.lineTo(woman.x - 10 * wScale, woman.hipY - 2 * wScale);
+        ctx.quadraticCurveTo(woman.x - 12.5 * wScale, woman.hipY - 12 * wScale, woman.x - 10.5 * wScale, woman.shoulderY - 4 * wScale);
+        ctx.closePath();
+        ctx.fill();
+
+        // Soft flared high-waisted skirt/peplum hem blending into her outfit
+        ctx.fillStyle = '#2e294e';
+        ctx.beginPath();
+        ctx.moveTo(woman.x - 10.5 * wScale, woman.hipY - 4 * wScale);
+        ctx.lineTo(woman.x + 9.5 * wScale, woman.hipY - 4 * wScale);
+        ctx.quadraticCurveTo(woman.x + 15.5 * wScale, woman.hipY + 12 * wScale, woman.x + 17 * wScale, woman.hipY + 18 * wScale);
+        ctx.quadraticCurveTo(woman.x - 1 * wScale, woman.hipY + 21 * wScale, woman.x - 18.5 * wScale, woman.hipY + 17 * wScale);
+        ctx.quadraticCurveTo(woman.x - 16 * wScale, woman.hipY + 10 * wScale, woman.x - 10.5 * wScale, woman.hipY - 4 * wScale);
+        ctx.closePath();
+        ctx.fill();
+
+        // Neck & soft rounded head profile
+        ctx.fillStyle = '#f4c2a8';
+        ctx.fillRect(woman.x - 3 * wScale, woman.shoulderY - 12 * wScale, 6.5 * wScale, 12 * wScale);
+        ctx.beginPath();
+        ctx.arc(woman.x + 1 * wScale, woman.headY, woman.headR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle rosy cheek blush
+        ctx.fillStyle = 'rgba(232, 121, 149, 0.35)';
+        ctx.beginPath();
+        ctx.ellipse(woman.x + woman.headR * 0.42, woman.headY + woman.headR * 0.22, woman.headR * 0.24, woman.headR * 0.14, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Voluminous wolf-cut crown & feathered curtain bang
+        ctx.fillStyle = '#11121c';
+        ctx.beginPath();
+        ctx.arc(woman.x - 0.5 * wScale, woman.headY - 2.8 * wScale, woman.headR * 1.15, Math.PI * 0.78, Math.PI * 2.06);
+        // Wispy curtain bang sweeping over forehead
+        ctx.bezierCurveTo(
+          woman.x + woman.headR * 1.12,
+          woman.headY - woman.headR * 0.42,
+          woman.x + woman.headR * 0.72,
+          woman.headY + woman.headR * 0.18,
+          woman.x - woman.headR * 0.08,
+          woman.headY + woman.headR * 0.12
+        );
+        // Choppy cheek-framing layer
+        ctx.quadraticCurveTo(
+          woman.x - woman.headR * 0.58,
+          woman.headY + woman.headR * 0.55,
+          woman.x - woman.headR * 0.98 - wHairSway * 0.18,
+          woman.headY + woman.headR * 1.15
+        );
+        ctx.closePath();
+        ctx.fill();
+
+        // Soft glossy highlight across the crown/bang
+        ctx.strokeStyle = 'rgba(203, 213, 225, 0.28)';
+        ctx.lineWidth = 1.6 * wScale;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(woman.x - woman.headR * 0.22, woman.headY - woman.headR * 0.96);
+        ctx.quadraticCurveTo(
+          woman.x + woman.headR * 0.58,
+          woman.headY - woman.headR * 0.48,
+          woman.x + woman.headR * 0.86,
+          woman.headY - woman.headR * 0.12
+        );
+        ctx.stroke();
+
+        // Wispy face-framing wolf-cut side strands
+        ctx.strokeStyle = '#11121c';
+        ctx.lineWidth = 2.6 * wScale;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(woman.x - woman.headR * 0.1, woman.headY - woman.headR * 0.25);
+        ctx.quadraticCurveTo(
+          woman.x - woman.headR * 0.52,
+          woman.headY + woman.headR * 0.55,
+          woman.x - woman.headR * 0.95 - wHairSway * 0.28,
+          woman.headY + woman.headR * 1.48
+        );
+        ctx.moveTo(woman.x - woman.headR * 0.32, woman.headY - woman.headR * 0.15);
+        ctx.quadraticCurveTo(
+          woman.x - woman.headR * 0.98 - wHairSway * 0.25,
+          woman.headY + woman.headR * 0.92,
+          woman.x - woman.headR * 1.38 - wHairSway * 0.42,
+          woman.headY + woman.headR * 1.95
+        );
+        ctx.stroke();
+
+        // Inner arm reaching to man's hand
+        drawLimb(woman.x, woman.shoulderY, womanInnerElbow.x, womanInnerElbow.y, 8.5 * wScale, '#9f7cc7');
+        drawLimb(womanInnerElbow.x, womanInnerElbow.y, handPoint.x, handPoint.y, 7 * wScale, '#f4c2a8');
+
+        // ---------------- MAN ----------------
+        const mScale = man.totalH / 255;
+
+        drawLimb(man.x, man.hipY, man.backKnee.x, man.backKnee.y, 15.5 * mScale, '#5c6469');
+        drawLimb(man.backKnee.x, man.backKnee.y, man.backFoot.x, man.backFoot.y - 3 * mScale, 12 * mScale, '#5c6469');
+        drawShoe(man.backFoot.x, man.backFoot.y, '#464d47', mScale);
+
+        drawLimb(man.x, man.shoulderY, manInnerElbow.x, manInnerElbow.y, 11 * mScale, '#b8bfc9');
+        drawLimb(manInnerElbow.x, manInnerElbow.y, handPoint.x, handPoint.y, 9 * mScale, '#f0bda0');
+
+        drawLimb(man.x, man.hipY, man.frontKnee.x, man.frontKnee.y, 16 * mScale, '#737c82');
+        drawLimb(man.frontKnee.x, man.frontKnee.y, man.frontFoot.x, man.frontFoot.y - 3 * mScale, 12.5 * mScale, '#737c82');
+        drawShoe(man.frontFoot.x, man.frontFoot.y, '#576058', mScale);
+
+        // White t-shirt under open light-grey zip hoodie
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.moveTo(man.x - 13 * mScale, man.shoulderY - 4 * mScale);
+        ctx.lineTo(man.x + 15 * mScale, man.shoulderY - 4 * mScale);
+        ctx.lineTo(man.x + 13 * mScale, man.hipY + 6 * mScale);
+        ctx.lineTo(man.x - 15 * mScale, man.hipY + 6 * mScale);
+        ctx.closePath();
+        ctx.fill();
+
+        // Light-grey zip-up hoodie left/back panel
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.moveTo(man.x - 15 * mScale, man.shoulderY - 4 * mScale);
+        ctx.lineTo(man.x + 4 * mScale, man.shoulderY - 4 * mScale);
+        ctx.lineTo(man.x + 1 * mScale, man.hipY + 8 * mScale);
+        ctx.lineTo(man.x - 18 * mScale, man.hipY + 8 * mScale);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle front zipper edge on hoodie
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.4 * mScale;
+        ctx.beginPath();
+        ctx.moveTo(man.x + 4 * mScale, man.shoulderY - 4 * mScale);
+        ctx.lineTo(man.x + 1 * mScale, man.hipY + 8 * mScale);
+        ctx.stroke();
+
+        // Relaxed hood resting behind neck
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.arc(man.x - 8 * mScale, man.shoulderY - 3 * mScale, 8.5 * mScale, Math.PI * 0.65, Math.PI * 1.9);
+        ctx.fill();
+
+        // Neck & head
+        ctx.fillStyle = '#f0bda0';
+        ctx.fillRect(man.x - 4 * mScale, man.shoulderY - 12 * mScale, 9 * mScale, 14 * mScale);
+        ctx.beginPath();
+        ctx.arc(man.x + 1 * mScale, man.headY, man.headR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Defined dark eyebrow & subtle eye profile
+        ctx.strokeStyle = '#11121a';
+        ctx.lineWidth = 1.8 * mScale;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(man.x + man.headR * 0.25, man.headY - man.headR * 0.14);
+        ctx.lineTo(man.x + man.headR * 0.78, man.headY - man.headR * 0.18);
+        ctx.stroke();
+
+        ctx.fillStyle = '#1e1b24';
+        ctx.beginPath();
+        ctx.arc(man.x + man.headR * 0.54, man.headY + man.headR * 0.02, 1.3 * mScale, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Light mustache & chin beard (goatee)
+        ctx.strokeStyle = '#1e1b24';
+        ctx.lineWidth = 1.4 * mScale;
+        ctx.beginPath();
+        ctx.moveTo(man.x + man.headR * 0.48, man.headY + man.headR * 0.42);
+        ctx.lineTo(man.x + man.headR * 0.90, man.headY + man.headR * 0.46);
+        ctx.stroke();
+
+        ctx.fillStyle = '#1a1822';
+        ctx.beginPath();
+        ctx.arc(man.x + man.headR * 0.46, man.headY + man.headR * 0.84, 3.2 * mScale, 0, Math.PI * 1.1);
+        ctx.fill();
+
+        // Voluminous curly black hair (layered ringlets)
+        ctx.fillStyle = '#12131c';
+        const curls = [
+          { dx: -0.78, dy: -0.45, r: 0.42 },
+          { dx: -0.58, dy: -0.82, r: 0.45 },
+          { dx: -0.15, dy: -0.96, r: 0.48 },
+          { dx:  0.30, dy: -0.92, r: 0.46 },
+          { dx:  0.65, dy: -0.72, r: 0.40 },
+          { dx:  0.88, dy: -0.48, r: 0.30 },
+          { dx:  0.52, dy: -0.45, r: 0.32 },
+          { dx: -0.92, dy: -0.10, r: 0.38 },
+          { dx: -0.75, dy:  0.22, r: 0.30 }
+        ];
+        curls.forEach((c) => {
+          ctx.beginPath();
+          ctx.arc(
+            man.x + 1 * mScale + c.dx * man.headR,
+            man.headY + c.dy * man.headR,
+            c.r * man.headR,
+            0,
+            Math.PI * 2
+          );
+          ctx.fill();
+        });
+
+        // Outer swinging arm (light-grey hoodie sleeve)
+        drawLimb(man.x, man.shoulderY, man.outerElbow.x, man.outerElbow.y, 11.5 * mScale, '#cbd5e1');
+        drawLimb(man.outerElbow.x, man.outerElbow.y, man.outerHand.x, man.outerHand.y, 9.5 * mScale, '#f0bda0');
+
+        ctx.fillStyle = '#f2bca0';
+        ctx.beginPath();
+        ctx.arc(handPoint.x, handPoint.y, 5.2 * Math.max(wScale, mScale * 0.9), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // ============================================================
+      // 7. Main Animation Loop (requestAnimationFrame)
+      // ============================================================
+      let paused = false;
+      const pauseButton = null;
+      let lastTs = 0;
+
+      function animate(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        if (!paused && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          state.time += dt;
+          state.scrollDistance += dt * 78 * state.walkingSpeed;
+          state.walkPhase += dt * 4.4 * state.walkingSpeed;
+        }
+
+        const w = logicalWidth;
+        const h = logicalHeight;
+        const horizonY = h * 0.56;
+        const groundY = h * 0.80;
+
+        drawSkyAndMoon(w, h);
+        drawSkyline(w, h, horizonY);
+        drawHillsAndTrees(w, h, horizonY);
+        drawGroundAndPath(w, h, groundY);
+        drawStreetLamps(w, h, groundY);
+        drawCouple(w, h, groundY);
+        drawForegroundBushes(w, h);
+
+        requestAnimationFrame(animate);
+      }
+
+      window.onload = function () {
+        resizeCanvas();
+        syncUI();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
